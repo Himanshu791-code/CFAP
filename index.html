@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carbon Footprint Awareness Platform</title>
+  <style>
+    :root {
+      --page: #f5f6f1;
+      --panel: #fff;
+      --ink: #17211b;
+      --muted: #627066;
+      --line: #dce4db;
+      --green: #24744a;
+      --green-soft: #e3f2e8;
+      --blue: #2d718a;
+      --blue-soft: #e1f0f4;
+      --amber: #aa681f;
+      --amber-soft: #f6ead9;
+      --red: #b94946;
+      --shadow: 0 14px 32px rgba(22, 38, 28, .1);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 12%, rgba(36, 116, 74, .13), transparent 30%),
+        radial-gradient(circle at 90% 20%, rgba(45, 113, 138, .14), transparent 28%),
+        linear-gradient(135deg, #f5f6f1 0%, #edf3ee 52%, #f7f2e9 100%);
+      min-height: 100vh;
+    }
+
+    button, input { font: inherit; }
+    button { border: 0; cursor: pointer; }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 278px 1fr;
+    }
+
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 24px;
+      background: rgba(255,255,255,.86);
+      border-right: 1px solid rgba(220,228,219,.8);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .mark {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--green);
+      color: white;
+      font-weight: 900;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 0; font-size: 18px; line-height: 1.15; }
+    h2 { margin-bottom: 8px; font-size: 32px; letter-spacing: 0; }
+    h3 { margin-bottom: 14px; font-size: 20px; }
+    p { color: var(--muted); line-height: 1.45; }
+
+    nav { display: grid; gap: 8px; }
+    .nav {
+      width: 100%;
+      padding: 11px 12px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      text-align: left;
+    }
+
+    .nav.active {
+      color: var(--green);
+      background: var(--green-soft);
+      font-weight: 800;
+    }
+
+    .side-note {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .side-note strong {
+      display: block;
+      color: var(--ink);
+      font-size: 28px;
+      margin-bottom: 2px;
+    }
+
+    main {
+      padding: 28px;
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 20px;
+    }
+
+    .top p { max-width: 780px; margin-bottom: 0; }
+    .date-box { min-width: 185px; display: grid; gap: 7px; }
+    label { font-size: 13px; font-weight: 800; color: var(--muted); }
+
+    input {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+      color: var(--ink);
+    }
+
+    .grid { display: grid; gap: 16px; }
+    .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .work { grid-template-columns: minmax(360px, .95fr) minmax(420px, 1.35fr); align-items: start; }
+
+    .card {
+      border: 1px solid rgba(220,228,219,.9);
+      border-radius: 8px;
+      background: rgba(255,255,255,.92);
+      box-shadow: var(--shadow);
+    }
+
+    .metric {
+      min-height: 118px;
+      padding: 18px;
+      display: grid;
+      align-content: space-between;
+    }
+
+    .metric span, .metric small { color: var(--muted); }
+    .metric span { font-size: 13px; font-weight: 800; }
+    .metric strong { font-size: 29px; letter-spacing: 0; }
+
+    .panel { padding: 20px; }
+    .view { display: none; }
+    .view.active { display: grid; gap: 16px; }
+
+    .form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field { display: grid; gap: 7px; }
+    .full { grid-column: 1 / -1; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+
+    .primary, .secondary {
+      min-height: 42px;
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-weight: 800;
+    }
+
+    .primary { background: var(--green); color: white; }
+    .secondary { background: #eef3ef; color: var(--ink); }
+    .danger { background: #f6dfde; color: var(--red); }
+
+    .rows { display: grid; gap: 10px; }
+    .category {
+      display: grid;
+      grid-template-columns: 118px 1fr 82px;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+    }
+
+    .track {
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #edf1ed;
+    }
+
+    .fill { height: 100%; width: 0; border-radius: inherit; background: var(--green); }
+    .category:nth-child(2) .fill { background: var(--blue); }
+    .category:nth-child(3) .fill { background: var(--amber); }
+    .category:nth-child(4) .fill { background: #665fa8; }
+
+    .chart {
+      height: 220px;
+      padding: 18px 6px 2px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: end;
+      gap: 10px;
+    }
+
+    .chart-day {
+      flex: 1;
+      min-width: 28px;
+      height: 100%;
+      display: grid;
+      align-content: end;
+      justify-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .bar {
+      width: 100%;
+      max-width: 42px;
+      min-height: 4px;
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(180deg, var(--green), var(--blue));
+    }
+
+    .tip {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+    }
+
+    .tip strong { display: block; margin: 4px 0 3px; }
+    .tip p { margin-bottom: 0; font-size: 14px; }
+    .tip.done { background: #f2faf5; border-color: #b8d8c1; }
+    .tip button {
+      padding: 9px 11px;
+      border-radius: 8px;
+      color: var(--green);
+      background: var(--green-soft);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px; border-bottom: 1px solid var(--line); text-align: left; font-size: 14px; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+    .empty { padding: 18px; border: 1px dashed #bdc9c0; border-radius: 8px; color: var(--muted); background: rgba(255,255,255,.72); }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; }
+      nav, .stats, .work { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .side-note { display: none; }
+    }
+
+    @media (max-width: 700px) {
+      main { padding: 18px; }
+      .top { display: grid; }
+      h2 { font-size: 26px; }
+      nav, .stats, .work, .form { grid-template-columns: 1fr; }
+      .category { grid-template-columns: 92px 1fr 70px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="mark">CO₂</div>
+        <h1>Carbon Footprint Awareness</h1>
+      </div>
+      <nav aria-label="Main sections">
+        <button class="nav active" data-view="dashboard">⌂ Dashboard</button>
+        <button class="nav" data-view="tracker">＋ Tracker</button>
+        <button class="nav" data-view="plan">✓ Plan</button>
+        <button class="nav" data-view="history">▤ History</button>
+      </nav>
+      <div class="side-note">
+        <strong id="sideTotal">0.0 kg</strong>
+        Selected day footprint. Data stays in this browser.
+      </div>
+    </aside>
+
+    <main>
+      <section class="top">
+        <div>
+          <h2>Track, calculate, and reduce your daily footprint</h2>
+          <p>Record daily habits, estimate CO₂e by category, compare with a target, and follow a practical reduction plan based on the largest source.</p>
+        </div>
+        <div class="date-box">
+          <label for="entryDate">Selected date</label>
+          <input id="entryDate" type="date">
+        </div>
+      </section>
+
+      <section class="grid stats" aria-label="Summary cards">
+        <article class="card metric"><span>Daily footprint</span><strong id="total">0.0 kg</strong><small>kg CO₂e</small></article>
+        <article class="card metric"><span>Largest source</span><strong id="leader">None</strong><small id="leaderShare">Add activity data</small></article>
+        <article class="card metric"><span>Goal status</span><strong id="goalText">Set goal</strong><small>daily target comparison</small></article>
+        <article class="card metric"><span>Actions done</span><strong id="doneCount">0</strong><small>reduction habits completed</small></article>
+      </section>
+
+      <section id="dashboard" class="view active">
+        <div class="grid work">
+          <article class="card panel">
+            <h3>Category breakdown</h3>
+            <div id="categories" class="rows"></div>
+          </article>
+          <article class="card panel">
+            <h3>Last 7 days</h3>
+            <div id="chart" class="chart"></div>
+          </article>
+        </div>
+        <article class="card panel">
+          <h3>Recommended actions</h3>
+          <div id="tips" class="rows"></div>
+        </article>
+      </section>
+
+      <section id="tracker" class="view">
+        <article class="card panel">
+          <h3>Daily activity tracker</h3>
+          <form id="form" class="form">
+            <div class="field"><label for="carKm">Car travel, km</label><input id="carKm" type="number" min="0" step="0.1" value="0"></div>
+            <div class="field"><label for="publicKm">Bus or train, km</label><input id="publicKm" type="number" min="0" step="0.1" value="0"></div>
+            <div class="field"><label for="electricity">Electricity, kWh</label><input id="electricity" type="number" min="0" step="0.1" value="0"></div>
+            <div class="field"><label for="gas">Cooking gas, kg</label><input id="gas" type="number" min="0" step="0.1" value="0"></div>
+            <div class="field"><label for="meals">High-carbon meals</label><input id="meals" type="number" min="0" step="1" value="0"></div>
+            <div class="field"><label for="water">Water, litres</label><input id="water" type="number" min="0" step="1" value="0"></div>
+            <div class="field"><label for="shopping">Shopping spend, ₹</label><input id="shopping" type="number" min="0" step="10" value="0"></div>
+            <div class="field"><label for="waste">Waste, kg</label><input id="waste" type="number" min="0" step="0.1" value="0"></div>
+            <div class="field full"><label for="goal">Daily target, kg CO₂e</label><input id="goal" type="number" min="1" step="0.5" value="12"></div>
+            <div class="actions full">
+              <button class="primary" type="submit">Calculate and save</button>
+              <button class="secondary" id="sample" type="button">Load sample day</button>
+              <button class="secondary danger" id="clear" type="button">Clear selected day</button>
+            </div>
+          </form>
+        </article>
+      </section>
+
+      <section id="plan" class="view">
+        <article class="card panel">
+          <h3>Reduction plan</h3>
+          <div id="planList" class="rows"></div>
+        </article>
+      </section>
+
+      <section id="history" class="view">
+        <article class="card panel">
+          <h3>Saved history</h3>
+          <div id="historyBox"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const factors = {
+      carKm: 0.192,
+      publicKm: 0.055,
+      electricity: 0.82,
+      gas: 2.98,
+      meals: 3.3,
+      water: 0.0003,
+      shopping: 0.00055,
+      waste: 0.57
+    };
+
+    const categoryFields = {
+      Transport: ["carKm", "publicKm"],
+      Energy: ["electricity", "gas"],
+      Food: ["meals"],
+      Lifestyle: ["water", "shopping", "waste"]
+    };
+
+    const plan = {
+      Transport: [
+        ["Replace 5 km of car travel", "Walk, cycle, use public transport, or carpool for one short trip.", 0.96],
+        ["Combine errands", "Finish nearby tasks in one route instead of multiple trips.", 0.55]
+      ],
+      Energy: [
+        ["Save 2 kWh electricity", "Turn off standby devices and avoid running half-load appliances.", 1.64],
+        ["Improve cooling habits", "Use fans, shade, and ventilation before lowering AC temperature.", 0.8]
+      ],
+      Food: [
+        ["Choose one low-carbon meal", "Replace one high-carbon meal with a plant-forward option.", 2.4],
+        ["Avoid food waste", "Plan one meal around leftovers or ingredients close to expiry.", 0.8]
+      ],
+      Lifestyle: [
+        ["Delay one purchase", "Borrow, repair, reuse, or wait before buying a non-essential item.", 1.0],
+        ["Separate recyclable waste", "Keep dry recyclable waste apart from wet waste.", 0.4]
+      ]
+    };
+
+    const key = "carbon-platform-submission-v2";
+    const today = new Date().toISOString().slice(0, 10);
+    const store = JSON.parse(localStorage.getItem(key) || '{"entries":{},"goal":12,"actions":{}}');
+    const fields = Object.keys(factors);
+    const $ = (id) => document.getElementById(id);
+
+    $("entryDate").value = today;
+    $("goal").value = store.goal || 12;
+
+    function kg(value) {
+      return `${value.toFixed(1)} kg`;
+    }
+
+    function currentDate() {
+      return $("entryDate").value || today;
+    }
+
+    function saveStore() {
+      localStorage.setItem(key, JSON.stringify(store));
+    }
+
+    function getEntry(date = currentDate()) {
+      return store.entries[date] || {};
+    }
+
+    function calculate(entry) {
+      const categories = {};
+      for (const [name, names] of Object.entries(categoryFields)) {
+        categories[name] = names.reduce((sum, field) => sum + ((Number(entry[field]) || 0) * factors[field]), 0);
+      }
+      const total = Object.values(categories).reduce((sum, value) => sum + value, 0);
+      return { categories, total };
+    }
+
+    function leader(categories) {
+      return Object.entries(categories).sort((a, b) => b[1] - a[1])[0] || ["None", 0];
+    }
+
+    function fillForm() {
+      const entry = getEntry();
+      fields.forEach((field) => $(field).value = entry[field] ?? 0);
+      $("goal").value = store.goal || 12;
+      render();
+    }
+
+    function readForm() {
+      const entry = {};
+      fields.forEach((field) => entry[field] = Math.max(0, Number($(field).value) || 0));
+      return entry;
+    }
+
+    function actionKey(title) {
+      return `${currentDate()}-${title}`.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    }
+
+    function renderStats(calc) {
+      const goal = Number(store.goal) || 12;
+      const [topName, topValue] = leader(calc.categories);
+      const done = Object.values(store.actions || {}).filter(Boolean).length;
+      $("total").textContent = kg(calc.total);
+      $("sideTotal").textContent = kg(calc.total);
+      $("leader").textContent = calc.total ? topName : "None";
+      $("leaderShare").textContent = calc.total ? `${Math.round((topValue / calc.total) * 100)}% of selected day` : "Add activity data";
+      $("goalText").textContent = !calc.total ? "Set goal" : calc.total <= goal ? "On track" : `${kg(calc.total - goal)} over`;
+      $("doneCount").textContent = done;
+    }
+
+    function renderCategories(calc) {
+      const total = Math.max(calc.total, 0.01);
+      $("categories").innerHTML = Object.entries(calc.categories).map(([name, value]) => {
+        const pct = Math.round((value / total) * 100);
+        return `<div class="category"><strong>${name}</strong><div class="track"><div class="fill" style="width:${pct}%"></div></div><span>${kg(value)}</span></div>`;
+      }).join("");
+    }
+
+    function dateBack(offset) {
+      const date = new Date(currentDate() + "T00:00:00");
+      date.setDate(date.getDate() - offset);
+      return date.toISOString().slice(0, 10);
+    }
+
+    function renderChart() {
+      const dates = Array.from({ length: 7 }, (_, i) => dateBack(6 - i));
+      const totals = dates.map((date) => calculate(getEntry(date)).total);
+      const max = Math.max(...totals, Number(store.goal) || 12, 1);
+      $("chart").innerHTML = dates.map((date, index) => {
+        const value = totals[index];
+        const day = new Date(date + "T00:00:00").toLocaleDateString(undefined, { weekday: "short" });
+        const height = Math.max(4, (value / max) * 178);
+        return `<div class="chart-day" title="${date}: ${kg(value)}"><div class="bar" style="height:${height}px"></div><span>${day}</span></div>`;
+      }).join("");
+    }
+
+    function renderTips(calc) {
+      const [topName] = leader(calc.categories);
+      const order = calc.total ? [topName, ...Object.keys(plan).filter((name) => name !== topName)] : Object.keys(plan);
+      const tips = order.flatMap((category) => plan[category].map((item) => ({ category, item }))).slice(0, 4);
+      const html = tips.map(({ category, item }) => {
+        const [title, body, saving] = item;
+        const id = actionKey(title);
+        const done = Boolean(store.actions[id]);
+        return `<div class="tip ${done ? "done" : ""}">
+          <div><span class="badge">${category}</span><strong>${title}</strong><p>${body} Estimated saving: ${saving.toFixed(1)} kg CO₂e.</p></div>
+          <button data-action="${id}">${done ? "Done" : "Mark done"}</button>
+        </div>`;
+      }).join("");
+      $("tips").innerHTML = html;
+      $("planList").innerHTML = html;
+      document.querySelectorAll("[data-action]").forEach((button) => {
+        button.addEventListener("click", () => {
+          store.actions[button.dataset.action] = !store.actions[button.dataset.action];
+          saveStore();
+          render();
+        });
+      });
+    }
+
+    function renderHistory() {
+      const entries = Object.entries(store.entries).sort(([a], [b]) => b.localeCompare(a));
+      if (!entries.length) {
+        $("historyBox").innerHTML = '<div class="empty">No saved entries yet. Add your first day in the tracker.</div>';
+        return;
+      }
+      $("historyBox").innerHTML = `<table><thead><tr><th>Date</th><th>Total</th><th>Transport</th><th>Energy</th><th>Food</th><th>Lifestyle</th></tr></thead><tbody>${
+        entries.map(([date, entry]) => {
+          const calc = calculate(entry);
+          return `<tr><td>${date}</td><td><strong>${kg(calc.total)}</strong></td><td>${kg(calc.categories.Transport)}</td><td>${kg(calc.categories.Energy)}</td><td>${kg(calc.categories.Food)}</td><td>${kg(calc.categories.Lifestyle)}</td></tr>`;
+        }).join("")
+      }</tbody></table>`;
+    }
+
+    function render() {
+      const calc = calculate(getEntry());
+      renderStats(calc);
+      renderCategories(calc);
+      renderChart();
+      renderTips(calc);
+      renderHistory();
+    }
+
+    document.querySelectorAll(".nav").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".nav").forEach((item) => item.classList.remove("active"));
+        document.querySelectorAll(".view").forEach((view) => view.classList.remove("active"));
+        button.classList.add("active");
+        $(button.dataset.view).classList.add("active");
+      });
+    });
+
+    $("entryDate").addEventListener("change", fillForm);
+    $("form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      store.goal = Math.max(1, Number($("goal").value) || 12);
+      store.entries[currentDate()] = readForm();
+      saveStore();
+      render();
+    });
+
+    $("sample").addEventListener("click", () => {
+      const sample = { carKm: 12, publicKm: 4, electricity: 5.5, gas: 0.4, meals: 2, water: 140, shopping: 800, waste: 1.2 };
+      fields.forEach((field) => $(field).value = sample[field]);
+      store.goal = Math.max(1, Number($("goal").value) || 12);
+      store.entries[currentDate()] = sample;
+      saveStore();
+      render();
+    });
+
+    $("clear").addEventListener("click", () => {
+      delete store.entries[currentDate()];
+      saveStore();
+      fillForm();
+    });
+
+    if (!store.entries[today]) {
+      store.entries[today] = { carKm: 0, publicKm: 0, electricity: 0, gas: 0, meals: 0, water: 0, shopping: 0, waste: 0 };
+      saveStore();
+    }
+
+    fillForm();
+  </script>
+</body>
+</html>
